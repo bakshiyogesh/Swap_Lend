@@ -24,6 +24,8 @@ export function useWallet() {
   const [connecting, setConnecting] = useState(false);
   const [sending, setSending] = useState(false);
   const isDevnet = useWalletStore((s) => s.isDevnet);
+  const [solBalance, setSolBalance] = useState<number>(0);
+  const [error,      setError]      = useState<string | null>(null);
 
   const cluster = isDevnet ? "devnet" : "mainnet-beta";
   const connection = new Connection(clusterApiUrl(cluster), "confirmed");
@@ -33,6 +35,7 @@ export function useWallet() {
   // ============================================
   const connect = useCallback(async () => {
     setConnecting(true);
+    setError(null);
     try {
       const authResult = await transact(
         async (wallet: Web3MobileWallet) => {
@@ -51,9 +54,12 @@ export function useWallet() {
         Buffer.from(authResult.accounts[0].address, "base64")
       );
       setPublicKey(pubkey);
+      const bal = await getSolBalance(pubkey);
+      setSolBalance(bal);
       return pubkey;
     } catch (error: any) {
       console.error("Connect failed:", error);
+      setError(error?.message ??"Failed to connect wallet");
       throw error;
     } finally {
       setConnecting(false);
@@ -65,6 +71,7 @@ export function useWallet() {
   // ============================================
   const disconnect = useCallback(() => {
     setPublicKey(null);
+    setSolBalance(0);
   }, []);
 
   // ============================================
@@ -76,6 +83,11 @@ export function useWallet() {
     return balance / LAMPORTS_PER_SOL;
   }, [publicKey, connection]);
 
+
+  async function getSolBalance(publicKey: PublicKey): Promise<number> {
+  const lamports = await connection.getBalance(publicKey);
+  return lamports / 1e9;
+}
   // ============================================
   // SEND SOL — Build, sign, and send a transaction
   // ============================================
@@ -127,15 +139,51 @@ export function useWallet() {
     [publicKey, connection, cluster]
   );
 
+  async function getTokenBalance(
+  publicKey: PublicKey,
+  mintAddress: string,
+): Promise<number> {
+  try {
+    const mint = new PublicKey(mintAddress);
+    const tokenAccounts = await connection.getParsedTokenAccountsByOwner(
+      publicKey,
+      { mint },
+    );
+    if (!tokenAccounts.value.length) return 0;
+    const info = tokenAccounts.value[0].account.data.parsed.info;
+    return info.tokenAmount.uiAmount ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
+const shortAddress = publicKey
+    ? `${publicKey.toBase58().slice(0, 4)}...${publicKey.toBase58().slice(-4)}`
+    : null;
+
+ const fetchTokenBalance = useCallback(
+    (mint: string) => {
+      if (!publicKey) return Promise.resolve(0);
+      return getTokenBalance(publicKey, mint);
+    },
+    [publicKey],
+  );
+
+
+  
   return {
     publicKey,
     connected: !!publicKey,
     connecting,
     sending,
     connect,
+    shortAddress,
+    solBalance,error,
     disconnect,
     getBalance,
     sendSOL,
+    getTokenBalance,
+    fetchTokenBalance,
     connection,
   };
 }

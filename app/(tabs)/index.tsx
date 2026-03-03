@@ -166,45 +166,6 @@ export default function SwapScreen() {
     </LinearGradient>
   )}
 </View>
-{/* Premium Swap Button - Pro Flow */}
-<View className="p-2">
-  {walletPublicKey ? (
-    <TouchableOpacity
-      className="active:opacity-90"
-      onPress={() => {
-        setIsSwapping(true);
-        setTimeout(() => {
-          Toast.show({
-            type: 'success',
-            text1: 'Swap Executed!',
-            text2: `${fromAmount} ${fromToken} → ${toAmount} ${toToken}`,
-          });
-          setIsSwapping(false);
-        }, 1500);
-      }}
-      disabled={isSwapping}
-    >
-      <LinearGradient
-        colors={isSwapping ? ['#9ca3af', '#6b7280'] : ['#14b8a6', '#10b981']}
-        className="p-4 rounded-full items-center shadow-3xl shadow-emerald-500/50 self-stretch"
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-      >
-        <Text className={`text-xl font-bold ${isSwapping ? 'text-gray-300' : 'text-gray-800'}`}>
-          {isSwapping ? '⏳ Swapping...' : `↓ Swap ${fromAmount || ''} ${fromToken}`}
-        </Text>
-      </LinearGradient>
-    </TouchableOpacity>
-  ) : (
-    <LinearGradient
-      colors={['#6b7280', '#9ca3af']}
-      className="p-4 rounded-full items-center shadow-3xl shadow-gray-500/30 self-stretch flex flex-row"
-    >
-      <Ionicons name="add-circle-outline" size={24} color="#f59e0b" className="mr-4" />
-      <Text className="text-xl font-bold text-gray-200">Connect Wallet</Text>
-    </LinearGradient>
-  )}
-</View>
 
 
       {/* Route Info */}

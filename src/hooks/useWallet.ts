@@ -54,6 +54,7 @@ export function useWallet() {
         Buffer.from(authResult.accounts[0].address, "base64")
       );
       setPublicKey(pubkey);
+      useWalletStore.setState({ walletPublicKey: pubkey.toBase58(), isWalletConnected: pubkey ?true:false });
       const bal = await getSolBalance(pubkey);
       setSolBalance(bal);
       return pubkey;

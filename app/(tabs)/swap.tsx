@@ -10,10 +10,11 @@ import { SwapUI } from '@/components/swap/swap-screen';
 
 
 
-function WalletScreen({ onConnect, connecting, error }: {
+function WalletScreen({ onConnect, connecting, error,connected }: {
   onConnect: () => void;
   connecting: boolean;
   error: string | null;
+  connected:boolean
 }) {
   return (
     <View style={styles.connectContainer}>
@@ -56,7 +57,7 @@ function WalletScreen({ onConnect, connecting, error }: {
       >
         {connecting ? (
           <ActivityIndicator color="#000" />
-        ) : (
+        ) : connected ?<Text style={styles.connectBtnText}>Disconnect Wallet</Text>:(
           <Text style={styles.connectBtnText}>Connect Wallet</Text>
         )}
       </TouchableOpacity>
@@ -80,9 +81,10 @@ export default function SwapPage() {
       ) : (
         <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
           <WalletScreen
-            onConnect={wallet.connect}
+            onConnect={wallet?.connected ? wallet?.disconnect:wallet.connect}
             connecting={wallet.connecting}
             error={wallet.error}
+            connected={wallet.connected}
           />
         </ScrollView>
       )}

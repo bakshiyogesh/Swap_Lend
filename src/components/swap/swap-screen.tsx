@@ -37,6 +37,9 @@ export function SwapUI({ wallet }: { wallet: ReturnType<typeof useWallet> }) {
     }
   }, [swap.tokenOut, wallet.solBalance]);
 
+  console.log({wallet});
+  
+
   const isQuoting  = swap.status === 'quoting';
   const isSwapping = swap.status === 'swapping';
   const isSuccess  = swap.status === 'success';
@@ -66,13 +69,13 @@ export function SwapUI({ wallet }: { wallet: ReturnType<typeof useWallet> }) {
       <View style={styles.swapHeader}>
         <View>
           <Text style={styles.swapTitle}>Swap</Text>
-          <Text style={styles.swapSub}>Powered by Jupiter</Text>
+          {/* <Text style={styles.swapSub}>Powered by Jupiter</Text> */}
         </View>
         <View style={styles.headerRight}>
-          <TouchableOpacity style={styles.settingsBtn} onPress={() => setShowSettings(v => !v)}>
+          {/* <TouchableOpacity style={styles.settingsBtn} onPress={() => setShowSettings(v => !v)}>
             <Text style={styles.settingsIcon}>⚙</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.walletChip} onPress={wallet.disconnect}>
+          </TouchableOpacity> */}
+          <TouchableOpacity style={styles.walletChip} >
             <View style={styles.walletDot} />
             <Text style={styles.walletChipText}>{wallet.shortAddress}</Text>
           </TouchableOpacity>

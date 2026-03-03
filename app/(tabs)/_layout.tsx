@@ -25,7 +25,7 @@ export default function TabLayout() {
       }}
     >
       {/* each Tab.Screen corresponds to a file in (tabs) folder */}
-      {/* <Tabs.Screen
+      <Tabs.Screen
         name="index"
         options={{
           title: "Wallet",
@@ -33,7 +33,7 @@ export default function TabLayout() {
             <Ionicons name="wallet" size={size} color={color} />
           ),
         }}
-      /> */}
+      />
       <Tabs.Screen
         name="swap"
         options={{

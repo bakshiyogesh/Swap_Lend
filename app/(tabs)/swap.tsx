@@ -5,6 +5,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import Toast from "react-native-toast-message";
 import { useWalletStore } from "@/services/wallet-store";
+import { useWallet } from "@/hooks/useWallet";
+import { ConnectButton } from "@/components/ConnectButton";
 export default function SwapScreen() {
   const [fromAmount, setFromAmount] = useState("100");
   const [isSwapping, setIsSwapping] = useState(false);
@@ -12,6 +14,7 @@ export default function SwapScreen() {
   const [fromToken, setFromToken] = useState("USDC");
   const [toToken, setToToken] = useState("SOL");
   const { walletPublicKey } = useWalletStore();
+  const { connect, disconnect, connected, connecting, publicKey } = useWallet();
 
   const swapTokens = () => {
     const tempToken = fromToken;
@@ -104,6 +107,14 @@ export default function SwapScreen() {
           <Text className="text-gray-400 text-lg font-medium">$499.42</Text>
         </View>
       </View>
+
+<ConnectButton
+                connected={connected}
+                connecting={connecting}
+                publicKey={publicKey?.toBase58() ?? null}
+                onConnect={connect}
+                onDisconnect={disconnect}
+              />
 
       {/* Premium Swap Button */}
       {/* <View className="p-2">

@@ -116,7 +116,7 @@ export function useSwap(wallet: WalletHook) {
   // ── Execute swap ─────────────────────────────────────────────────────────────
   // Uses your existing wallet.connection and MWA transact
   const executeSwap = useCallback(async () => {
-    if (!quote || !wallet.publicKey) return;
+    if (!quote || !wallet?.publicKey) return;
 
     setStatus("swapping");
     setError(null);
@@ -151,13 +151,13 @@ export function useSwap(wallet: WalletHook) {
           await wallet.connection.getLatestBlockhash();
 
         // Send via your wallet's existing RPC connection
-        const signature = await wallet.connection.sendRawTransaction(
+        const signature = await wallet?.connection?.sendRawTransaction(
           signedTx.serialize(),
           { skipPreflight: false, preflightCommitment: "confirmed", maxRetries: 3 }
         );
 
         // Wait for confirmation
-        await wallet.connection.confirmTransaction(
+        await wallet?.connection?.confirmTransaction(
           { signature, blockhash, lastValidBlockHeight },
           "confirmed"
         );
@@ -175,7 +175,7 @@ export function useSwap(wallet: WalletHook) {
       setError(e?.message ?? "Swap failed");
       setStatus("error");
     }
-  }, [quote, wallet.publicKey, wallet.connection]);
+  }, [quote, wallet?.publicKey, wallet?.connection]);
 
   return {
     tokenIn, tokenOut,

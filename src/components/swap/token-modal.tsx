@@ -1,5 +1,6 @@
-import { TOKENS } from "@/constants";
+import { Token, TOKENS } from "@/constants";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { styles } from "./styles";
 
 export function TokenModal({
   visible, onSelect, onClose, exclude,

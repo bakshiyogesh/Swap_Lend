@@ -7,6 +7,7 @@ import { StatusBar }     from 'expo-status-bar';
 import { useWallet }     from '@/hooks/useWallet';
 import { styles } from '@/components/swap/styles';
 import { SwapUI } from '@/components/swap/swap-screen';
+import { useWalletStore } from '@/services/wallet-store';
 
 
 
@@ -72,11 +73,14 @@ function WalletScreen({ onConnect, connecting, error,connected }: {
 
 export default function SwapPage() {
   const wallet = useWallet();
+  const publicKey = useWalletStore((s) => s.walletPublicKey);
+  console.log({publicKey,wallet});
+  
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <StatusBar style="light" />
-      {wallet.connected ? (
+      {publicKey ? (
         <SwapUI wallet={wallet} />
       ) : (
         <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">

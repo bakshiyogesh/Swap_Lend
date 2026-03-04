@@ -60,6 +60,7 @@ import { Tabs } from "expo-router";
 import { View, Text, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
+
 const C = {
   border:    "#1E2330",
   accent:    "#00FFA3",
@@ -67,13 +68,17 @@ const C = {
   textSec:   "#6B7280",
 };
 
-function TabIcon({ name, label, focused }: {
+function TabIcon({
+  name,
+  label,
+  focused,
+}: {
   name: React.ComponentProps<typeof Ionicons>["name"];
   label: string;
   focused: boolean;
 }) {
   return (
-    <View style={[styles.tabItem, focused && styles.tabItemActive]} className="p-4">
+    <View style={[styles.tabItem, focused && styles.tabItemActive]}>
       <Ionicons size={20} name={name} color={focused ? C.accent : C.textSec} />
       <Text style={[styles.tabLabel, focused && styles.tabLabelActive]}>
         {label}
@@ -86,35 +91,40 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        headerShown:      false,
-        tabBarShowLabel:  false,
-        tabBarStyle:      styles.tabBar,
+        headerShown:     false,
+        tabBarShowLabel: false,
+        tabBarStyle:     styles.tabBar,
         tabBarBackground: () => (
           <View style={[StyleSheet.absoluteFill, styles.tabBarBg]} />
         ),
       }}
     >
+      {/* Primary action */}
       <Tabs.Screen
         name="index"
-        options={{
-          tabBarIcon: ({ focused }) => (
-            <TabIcon name="wallet-outline" label="Wallet" focused={focused} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="swap"
         options={{
           tabBarIcon: ({ focused }) => (
             <TabIcon name="swap-horizontal-outline" label="Swap" focused={focused} />
           ),
         }}
       />
+
+      {/* Second core feature */}
+      {/* <Tabs.Screen
+        name="lend"
+        options={{
+          tabBarIcon: ({ focused }) => (
+            <TabIcon name="trending-up-outline" label="Lend" focused={focused} />
+          ),
+        }}
+      /> */}
+
+      {/* Settings */}
       <Tabs.Screen
         name="settings"
         options={{
           tabBarIcon: ({ focused }) => (
-            <TabIcon name="settings-outline" label="Setting" focused={focused} />
+            <TabIcon name="settings-outline" label="Settings" focused={focused} />
           ),
         }}
       />
@@ -140,8 +150,6 @@ const styles = StyleSheet.create({
     shadowRadius:    20,
     paddingBottom:   0,
     paddingTop:      0,
-    paddingRight:4,
-    paddingLeft:4
   },
   tabBarBg: {
     backgroundColor: "#111318F0",
@@ -154,9 +162,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical:   8,
     borderRadius:      24,
-    minWidth:          72,
+    minWidth:          80,
   },
   tabItemActive:  { backgroundColor: C.accentDim },
-  tabLabel:       { fontSize: 11, fontWeight: "600", color: C.textSec },
+  tabLabel:       { fontSize: 11, fontWeight: "600", color: C.textSec, letterSpacing: 0.2 },
   tabLabelActive: { color: C.accent },
 });

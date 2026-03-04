@@ -20,6 +20,7 @@ import { useWalletStore } from "@/services/wallet-store";
 import { useWallet } from "@/hooks/useWallet";
 import Constants from "expo-constants";
 import { Ionicons } from "@expo/vector-icons";
+import { shortenAddress } from "@/utils";
 
 // ── Theme ─────────────────────────────────────────────────────────────────────
 const C = {
@@ -165,9 +166,7 @@ export default function SettingsScreen() {
   const [slippage,    setSlippage]    = useState("0.5");
   const [priorityFee, setPriorityFee] = useState("normal");
 
-  const shortKey = publicKey
-    ? `${publicKey.slice(0, 6)}...${publicKey.slice(-6)}`
-    : null;
+  const shortKey = publicKey ? shortenAddress(publicKey) : null;
 
   const appVersion = Constants.expoConfig?.version ?? "1.0.0";
 

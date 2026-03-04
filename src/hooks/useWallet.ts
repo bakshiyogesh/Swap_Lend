@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import {
   transact,
   Web3MobileWallet,
@@ -26,13 +26,21 @@ export function useWallet() {
   const isDevnet = useWalletStore((s) => s.isDevnet);
   const [solBalance, setSolBalance] = useState<number>(0);
   const [error,      setError]      = useState<string | null>(null);
-
+const authToken    = useWalletStore((s) => s.authToken);
+const setAuthToken = useWalletStore((s) => s.setAuthToken);
   const cluster = isDevnet ? "devnet" : "mainnet-beta";
-  const connection = new Connection(clusterApiUrl(cluster), "confirmed");
+  const connection = useMemo(() => new Connection(clusterApiUrl(cluster), "confirmed"), [cluster]);
 
   // ============================================
   // CONNECT — Ask Phantom to authorize our app
   // ============================================
+
+
+  useEffect(() => {
+    if(publicKey){
+      setPublicKey(publicKey.toBase58() as any);
+    }
+  }, [publicKey]);
   const connect = useCallback(async () => {
     setConnecting(true);
     setError(null);
@@ -53,6 +61,7 @@ export function useWallet() {
       const pubkey = new PublicKey(
         Buffer.from(authResult.accounts[0].address, "base64")
       );
+      setAuthToken(authResult.auth_token);
       setPublicKey(pubkey);
       useWalletStore.setState({ walletPublicKey: pubkey.toBase58(), isWalletConnected: pubkey ?true:false });
       const bal = await getSolBalance(pubkey);
@@ -67,17 +76,26 @@ export function useWallet() {
     }
   }, [cluster]);
 
-  // ============================================
   // DISCONNECT
-  // ============================================
-  const disconnect = useCallback(() => {
-    setPublicKey(null);
+  const disconnect = useCallback(async () => {
+  try {
+    if (authToken) {
+      await transact(async (wallet: Web3MobileWallet) => {
+        await wallet.deauthorize({ auth_token: authToken });
+      });
+    }
+  } catch (e) {
+    console.warn("Deauthorize failed:", e);
+  } finally {
+    setAuthToken(null);  // ← clear token
+    setPublicKey(null);  // ← triggers useEffect → clears store
     setSolBalance(0);
-  }, []);
+    setError(null);
+    useWalletStore.setState({ walletPublicKey: null, isWalletConnected: false });
+  }
+}, [authToken]);
 
-  // ============================================
   // GET BALANCE
-  // ============================================
   const getBalance = useCallback(async () => {
     if (!publicKey) return 0;
     const balance = await connection.getBalance(publicKey);

@@ -6,9 +6,12 @@ import { TokenModal } from "./token-modal";
 import { styles } from "./styles";
 import { TokenPill } from "./token-pill";
 import { C } from "@/constants";
+import { useWalletStore } from "@/services/wallet-store";
+import { shortenAddress } from "@/utils";
 
 export function SwapUI({ wallet }: { wallet: ReturnType<typeof useWallet> }) {
-  const swap = useSwap(wallet?.publicKey);
+  const swap = useSwap(wallet?.publicKey as any);
+  const publicKey = useWalletStore((s) => s.walletPublicKey);
 
   const [showInModal,  setShowInModal]  = useState(false);
   const [showOutModal, setShowOutModal] = useState(false);
@@ -77,7 +80,7 @@ export function SwapUI({ wallet }: { wallet: ReturnType<typeof useWallet> }) {
           </TouchableOpacity> */}
           <TouchableOpacity style={styles.walletChip} >
             <View style={styles.walletDot} />
-            <Text style={styles.walletChipText}>{wallet.shortAddress}</Text>
+            <Text style={styles.walletChipText}>{wallet.shortAddress|| shortenAddress(publicKey || "")}</Text>
           </TouchableOpacity>
         </View>
       </View>
